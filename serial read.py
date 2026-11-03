@@ -4,9 +4,9 @@ from pathlib import Path
 import queue
 import sys
 import threading
-
 import serial
 
+#Der neue serial read. Jetzt auch für den Pi
 
 ser = None
 csv_file = None
@@ -19,6 +19,7 @@ csv_header = [
     "sht30_status",
     "mcp3422_status",
 ]
+device_csv_header = ["command_number", *csv_header]
 
 
 def write_uart(command: str) -> None:
@@ -139,7 +140,7 @@ try:
 
         print(line, flush=True)
 
-        if line == ",".join(csv_header):
+        if line in (",".join(csv_header), ",".join(device_csv_header)):
             if not csv_capture_started:
                 csv_writer.writerow(csv_header)
                 csv_file.flush()
@@ -149,6 +150,8 @@ try:
         if csv_capture_started:
             try:
                 row = next(csv.reader([line]))
+                if len(row) == len(device_csv_header):
+                    row = row[1:]
                 if len(row) == len(csv_header):
                     for value in row:
                         int(value)
