@@ -6,7 +6,7 @@ import sys
 import threading
 import serial
 
-#Der neue serial read. Jetzt auch für den Pi
+#Der neue serial read! Jetzt auch für den Pi.
 
 ser = None
 csv_file = None
