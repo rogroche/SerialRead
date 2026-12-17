@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Impedance Analyzer</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div class="brand">Impedance</div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="bode" class="active">Bode</button>
+    <button data-tab="nyq">Nyquist</button>
+    <button data-tab="console">Console</button>
+  </nav>
+  <div id="conn" class="pill unknown"><i></i><span>Not connected</span></div>
+  <button id="btnConnect" class="btn primary connect-btn">Connect</button>
+  <button id="btnSettings" class="icon" aria-label="Settings">⚙</button>
+</header>
+
+<main>
+  <aside id="side">
+    <section class="card">
+      <h2>Frequency sweep</h2>
+      <label class="field"><span>Start</span><input id="inStart" readonly data-label="Start frequency" value="10000"><em>Hz</em></label>
+      <label class="field"><span>End</span><input id="inEnd" readonly data-label="End frequency" value="50000"><em>Hz</em></label>
+      <label class="field"><span>Step</span><input id="inStep" readonly data-label="Step" value="1000"><em>Hz</em></label>
+      <div id="points" class="hint">41 points</div>
+      <div class="row">
+        <button id="btnStart" class="btn primary">Start</button>
+        <button id="btnStop" class="btn danger">Stop</button>
+      </div>
+      <div class="bar"><div id="barFill"></div></div>
+      <div id="barText" class="hint">idle</div>
+    </section>
+
+    <section class="card">
+      <h2>Latest reading</h2>
+      <dl id="readings"></dl>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <button id="btnUsb" class="btn">Save to USB</button>
+        <button id="btnClear" class="btn">Clear</button>
+      </div>
+      <a id="btnDl" class="btn dl" href="/api/export.csv" download>Download CSV</a>
+      <div id="rowCount" class="hint">0 rows</div>
+    </section>
+  </aside>
+
+  <section id="panes">
+    <div class="pane active" id="pane-bode">
+      <div class="plot"><canvas id="cMag"></canvas></div>
+      <div class="plot"><canvas id="cPhase"></canvas></div>
+    </div>
+    <div class="pane" id="pane-nyq">
+      <div class="plot"><canvas id="cNyq"></canvas></div>
+    </div>
+    <div class="pane" id="pane-console">
+      <div id="log" role="log"></div>
+      <form id="cmdForm">
+        <input id="cmdIn" placeholder="Raw command, e.g. S,10000,50000,1000" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn" type="submit">Send</button>
+        <button class="btn" type="button" id="btnClearLog">Clear</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<!-- numeric keypad -->
+<div class="modal" id="mdNum" hidden>
+  <div class="sheet pad">
+    <div class="padhead"><span id="npLabel"></span><b id="npVal">0</b><em>Hz</em></div>
+    <div class="keys">
+      <button>7</button><button>8</button><button>9</button><button data-k="bs" class="alt">⌫</button>
+      <button>4</button><button>5</button><button>6</button><button data-k="clr" class="alt">C</button>
+      <button>1</button><button>2</button><button>3</button><button data-k="x000" class="alt">000</button>
+      <button>0</button><button data-k="cancel" class="alt">Cancel</button><button data-k="ok" class="ok wide">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- USB -->
+<div class="modal" id="mdUsb" hidden>
+  <div class="sheet">
+    <h2>Save to USB drive</h2>
+    <div id="usbList"></div>
+    <div class="row end"><button class="btn" id="usbClose">Close</button></div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="modal" id="mdSet" hidden>
+  <div class="sheet wide">
+    <h2>Settings</h2>
+    <div class="grid2">
+      <label>Serial port<select id="sPort"></select></label>
+      <label>Baud rate<select id="sBaud"></select></label>
+      <label>Line ending<select id="sEol"><option value="lf">LF (\n)</option><option value="crlf">CR+LF (\r\n)</option><option value="cr">CR (\r)</option></select></label>
+      <label>Stop command<input id="sStop"></label>
+      <label class="span2">Columns of a received line (comma separated)<input id="sCols" autocapitalize="off" spellcheck="false"></label>
+      <label>Frequency column<select id="sFreq"></select></label>
+      <label>Magnitude column<select id="sMag"></select></label>
+      <label>Phase column<select id="sPhase"></select></label>
+      <label>Phase unit<select id="sUnit"><option value="deg">degrees</option><option value="rad">radians</option></select></label>
+    </div>
+    <div class="row end">
+      <button class="btn" id="setCancel">Cancel</button>
+      <button class="btn primary" id="setSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
